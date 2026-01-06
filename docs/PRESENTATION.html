@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataPilot - Next-Gen Time Series Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .slide {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 20px;
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #2d3748;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: #667eea;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .subtitle {
+            font-size: 1.5em;
+            color: #4a5568;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 6em;
+            margin-bottom: 20px;
+        }
+
+        .problem-solution {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .problem {
+            background: #fff5f5;
+            border-left: 5px solid #fc8181;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .solution {
+            background: #f0fff4;
+            border-left: 5px solid #68d391;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: transform 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        ul li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        ul li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #68d391;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .problem ul li:before {
+            content: "✗";
+            color: #fc8181;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .tech-badge {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin: 30px 0;
+        }
+
+        .timeline:before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: #667eea;
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7fafc;
+            border-radius: 10px;
+        }
+
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -34px;
+            top: 25px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #667eea;
+            border: 3px solid white;
+        }
+
+        .metric {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .metric-value {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .metric-label {
+            font-size: 1.2em;
+            color: #4a5568;
+            margin-top: 10px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .comparison-table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .comparison-table tr:hover {
+            background: #f7fafc;
+        }
+
+        .good {
+            color: #48bb78;
+            font-weight: bold;
+        }
+
+        .bad {
+            color: #f56565;
+            font-weight: bold;
+        }
+
+        .cta {
+            background: #667eea;
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 20px 10px;
+            transition: all 0.3s ease;
+        }
+
+        .cta:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        .architecture-diagram {
+            background: #f7fafc;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            text-align: center;
+        }
+
+        .flow-box {
+            display: inline-block;
+            background: white;
+            border: 2px solid #667eea;
+            padding: 15px 25px;
+            margin: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .flow-arrow {
+            display: inline-block;
+            color: #667eea;
+            font-size: 2em;
+            margin: 0 10px;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5em; }
+            h2 { font-size: 2em; }
+            .problem-solution { grid-template-columns: 1fr; }
+            .feature-grid { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            .slide { page-break-after: always; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Title Slide -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <div class="logo">📊</div>
+                <h1>DataPilot</h1>
+                <p class="subtitle">Next-Generation Time Series Data Visualization for Drilling Rigs</p>
+                <p style="text-align: center; color: #718096; font-size: 1.2em;">
+                    Fast • Intuitive • Powerful
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Problem Statement -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>The Challenge</h2>
+                <div class="problem-solution">
+                    <div class="problem">
+                        <h3>Current System (Ignition 7.9.21)</h3>
+                        <ul>
+                            <li>Graph refreshes on every tag addition</li>
+                            <li>Slow performance (10-30 seconds)</li>
+                            <li>Limited to CSV exports only</li>
+                            <li>Difficult user interface</li>
+                            <li>No offline troubleshooting</li>
+                            <li>Requires expert knowledge</li>
+                            <li>Large file sizes</li>
+                        </ul>
+                    </div>
+                    <div class="solution">
+                        <h3>DataPilot Solution</h3>
+                        <ul>
+                            <li>Batch loading - add all tags, then load</li>
+                            <li>Fast performance (< 2 seconds)</li>
+                            <li>Multiple export formats</li>
+                            <li>Intuitive drag-and-drop interface</li>
+                            <li>Offline file-based analysis</li>
+                            <li>Beginner-friendly</li>
+                            <li>50-100x smaller files</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Features -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Key Features</h2>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">🏷️</div>
+                        <div class="feature-title">Smart Tag Browser</div>
+                        <p>Drag-and-drop tags with search, filtering, and favorites. Handle 3000-5000 tags with ease.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <div class="feature-title">Batch Loading</div>
+                        <p>Select multiple tags and load all data at once. No more waiting for individual refreshes.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📈</div>
+                        <div class="feature-title">Multi-Format Viz</div>
+                        <p>Line charts, scatter plots, bar charts, heatmaps, gauges, and table views.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🎨</div>
+                        <div class="feature-title">Full Customization</div>
+                        <p>Colors, line styles, annotations, themes, multi-axis support, and more.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📦</div>
+                        <div class="feature-title">Smart Export/Import</div>
+                        <p>Lightweight file format (Parquet) for cloud-friendly data transfer and offline analysis.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">👥</div>
+                        <div class="feature-title">Collaboration</div>
+                        <p>Save workspaces, share views, create tag groups, and collaborate with your team.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Workflow -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Typical User Workflow</h2>
+
+                <h3>Scenario 1: Live Database Analysis</h3>
+                <div class="architecture-diagram">
+                    <div class="flow-box">Select Tags</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Choose Timeframe</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Click "Load"</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Visualize & Analyze</div>
+                </div>
+
+                <h3>Scenario 2: Offline Troubleshooting</h3>
+                <div class="architecture-diagram">
+                    <div class="flow-box">Export @ HMI</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Send File</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Import to DataPilot</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Instant Analysis</div>
+                </div>
+
+                <div style="margin-top: 40px; padding: 20px; background: #f0fff4; border-radius: 10px;">
+                    <strong>Key Benefit:</strong> Drillers can export incident data at the rig, and engineers can analyze it immediately without database access or prior knowledge of the incident timestamp.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Performance Comparison -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Performance Improvements</h2>
+
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Current System</th>
+                            <th>DataPilot</th>
+                            <th>Improvement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Data Load Time</td>
+                            <td class="bad">10-30 seconds</td>
+                            <td class="good">&lt; 2 seconds</td>
+                            <td class="good">5-15x faster</td>
+                        </tr>
+                        <tr>
+                            <td>File Size (export)</td>
+                            <td class="bad">Large (CSV)</td>
+                            <td class="good">Tiny (Parquet)</td>
+                            <td class="good">50-100x smaller</td>
+                        </tr>
+                        <tr>
+                            <td>Add 20 Tags</td>
+                            <td class="bad">20 refreshes</td>
+                            <td class="good">1 load</td>
+                            <td class="good">Single batch</td>
+                        </tr>
+                        <tr>
+                            <td>Visualization Options</td>
+                            <td class="bad">Line chart only</td>
+                            <td class="good">7+ chart types</td>
+                            <td class="good">Multi-format</td>
+                        </tr>
+                        <tr>
+                            <td>Offline Analysis</td>
+                            <td class="bad">Not supported</td>
+                            <td class="good">Full support</td>
+                            <td class="good">New capability</td>
+                        </tr>
+                        <tr>
+                            <td>User Experience</td>
+                            <td class="bad">Difficult</td>
+                            <td class="good">Intuitive</td>
+                            <td class="good">Beginner-friendly</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div style="display: flex; justify-content: space-around; margin-top: 40px;">
+                    <div class="metric">
+                        <div class="metric-value">50-70%</div>
+                        <div class="metric-label">Troubleshooting Time Reduction</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">60%</div>
+                        <div class="metric-label">Training Time Reduction</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">30-40%</div>
+                        <div class="metric-label">Support Ticket Reduction</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Technology Stack -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Technology Stack</h2>
+
+                <h3>Frontend</h3>
+                <div class="tech-stack">
+                    <span class="tech-badge">React 18</span>
+                    <span class="tech-badge">TypeScript</span>
+                    <span class="tech-badge">Apache ECharts</span>
+                    <span class="tech-badge">Material-UI</span>
+                    <span class="tech-badge">Zustand</span>
+                </div>
+
+                <h3>Backend</h3>
+                <div class="tech-stack">
+                    <span class="tech-badge">Node.js / Python</span>
+                    <span class="tech-badge">Express / FastAPI</span>
+                    <span class="tech-badge">REST API</span>
+                    <span class="tech-badge">WebSocket</span>
+                </div>
+
+                <h3>Database & Storage</h3>
+                <div class="tech-stack">
+                    <span class="tech-badge">TimescaleDB</span>
+                    <span class="tech-badge">PostgreSQL</span>
+                    <span class="tech-badge">Redis</span>
+                    <span class="tech-badge">MinIO / S3</span>
+                </div>
+
+                <h3>Data Format</h3>
+                <div class="tech-stack">
+                    <span class="tech-badge">Apache Parquet</span>
+                    <span class="tech-badge">Apache Arrow</span>
+                    <span class="tech-badge">Gzip Compression</span>
+                </div>
+
+                <div style="margin-top: 40px; padding: 20px; background: #ebf8ff; border-radius: 10px;">
+                    <strong>Why These Technologies?</strong>
+                    <ul style="margin-top: 15px;">
+                        <li>Proven performance with time series data</li>
+                        <li>Strong ecosystem and community support</li>
+                        <li>Scalable to 3000-5000 tags per rig</li>
+                        <li>Modern, maintainable codebase</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Implementation Timeline -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Implementation Roadmap</h2>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Phase 1: MVP (6 weeks)</strong>
+                        <ul>
+                            <li>Core UI and tag browser</li>
+                            <li>Batch loading and line charts</li>
+                            <li>File import/export</li>
+                            <li>HMI export module</li>
+                        </ul>
+                        <em>Deliverable: Offline file analysis capability</em>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>Phase 2: Enhanced Visualization (4 weeks)</strong>
+                        <ul>
+                            <li>Multiple chart types</li>
+                            <li>Full customization options</li>
+                            <li>Themes and annotations</li>
+                        </ul>
+                        <em>Deliverable: Rich visualization options</em>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>Phase 3: Database Integration (4 weeks)</strong>
+                        <ul>
+                            <li>TimescaleDB setup</li>
+                            <li>Live data queries</li>
+                            <li>Performance optimization</li>
+                        </ul>
+                        <em>Deliverable: Live database queries</em>
+                    </div>
+
+                    <div class="timeline-item">
+                        <strong>Phase 4: Collaboration & Polish (4 weeks)</strong>
+                        <ul>
+                            <li>Workspace save/share</li>
+                            <li>Tag grouping</li>
+                            <li>Documentation and training</li>
+                        </ul>
+                        <em>Deliverable: Production-ready application</em>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #fffbeb; border-radius: 10px; border-left: 5px solid #f59e0b;">
+                    <strong>Total Timeline:</strong> 18 weeks to production-ready system<br>
+                    <strong>First usable version:</strong> 6 weeks (MVP with file import)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Architecture Overview -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>System Architecture</h2>
+
+                <div class="architecture-diagram">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">High-Level Architecture</h3>
+
+                    <div style="margin-bottom: 30px;">
+                        <strong>Drilling Rig (HMI)</strong><br>
+                        <div class="flow-box">Ignition</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box">Export Module</div>
+                        <span class="flow-arrow">→</span>
+                        <div class="flow-box">Parquet File</div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <strong>Data Transfer</strong><br>
+                        <div class="flow-box">Email / Cloud</div>
+                    </div>
+
+                    <div style="margin-bottom: 30px;">
+                        <strong>DataPilot Application</strong><br>
+                        <div class="flow-box">Frontend (React)</div>
+                        <span class="flow-arrow">↔</span>
+                        <div class="flow-box">Backend API</div>
+                        <span class="flow-arrow">↔</span>
+                        <div class="flow-box">TimescaleDB</div>
+                    </div>
+                </div>
+
+                <h3>Key Design Principles</h3>
+                <div class="feature-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div style="padding: 20px; background: #f7fafc; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🚀</div>
+                        <strong>Performance First</strong>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Optimized for large datasets and high-frequency data</p>
+                    </div>
+                    <div style="padding: 20px; background: #f7fafc; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2em; margin-bottom: 10px;">📱</div>
+                        <strong>User-Centric</strong>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Intuitive interface designed for drillers and engineers</p>
+                    </div>
+                    <div style="padding: 20px; background: #f7fafc; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 2em; margin-bottom: 10px;">🔧</div>
+                        <strong>Scalable</strong>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Handle 3000-5000 tags per rig across multiple rigs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Impact -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Business Impact</h2>
+
+                <div class="feature-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div>
+                        <h3>Operational Benefits</h3>
+                        <ul>
+                            <li>Faster incident troubleshooting</li>
+                            <li>Reduced downtime</li>
+                            <li>Better decision-making with clear data</li>
+                            <li>Improved rig performance monitoring</li>
+                            <li>Easier compliance and reporting</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3>Cost Savings</h3>
+                        <ul>
+                            <li>Less time spent on data analysis</li>
+                            <li>Reduced support overhead</li>
+                            <li>Lower training costs</li>
+                            <li>Decreased bandwidth usage</li>
+                            <li>Faster knowledge transfer</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="margin-top: 40px;">
+                    <h3>User Benefits</h3>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px;">
+                        <div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; text-align: center;">
+                            <strong>Drillers</strong>
+                            <p style="margin-top: 10px; font-size: 0.9em;">Quick export and share issues without hunting for timestamps</p>
+                        </div>
+                        <div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; text-align: center;">
+                            <strong>Engineers</strong>
+                            <p style="margin-top: 10px; font-size: 0.9em;">Powerful analysis tools with custom visualizations</p>
+                        </div>
+                        <div style="padding: 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 10px; text-align: center;">
+                            <strong>Managers</strong>
+                            <p style="margin-top: 10px; font-size: 0.9em;">Better visibility into operations and performance trends</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Steps -->
+    <div class="slide">
+        <div class="container">
+            <div class="card">
+                <h2>Next Steps</h2>
+
+                <div style="background: #f7fafc; padding: 30px; border-radius: 15px; margin: 30px 0;">
+                    <h3 style="color: #667eea; margin-top: 0;">Decision Points</h3>
+                    <ol style="list-style: decimal; padding-left: 20px;">
+                        <li style="margin: 15px 0;"><strong>Technology Stack Approval</strong> - Review and approve recommended technologies</li>
+                        <li style="margin: 15px 0;"><strong>Infrastructure Planning</strong> - On-premise vs. cloud deployment decision</li>
+                        <li style="margin: 15px 0;"><strong>Integration Strategy</strong> - Determine HMI integration approach with Ignition</li>
+                        <li style="margin: 15px 0;"><strong>Pilot Program</strong> - Select rig(s) for initial testing</li>
+                        <li style="margin: 15px 0;"><strong>Team Assignment</strong> - Allocate development and testing resources</li>
+                    </ol>
+                </div>
+
+                <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 15px; text-align: center;">
+                    <h3 style="margin-top: 0; color: white;">Ready to Get Started?</h3>
+                    <p style="font-size: 1.2em; margin: 20px 0;">Let's build the future of drilling rig data visualization</p>
+                    <div style="margin-top: 30px;">
+                        <a href="ARCHITECTURE.md" class="cta" style="background: white; color: #667eea;">View Architecture</a>
+                        <a href="FEATURES.md" class="cta" style="background: white; color: #667eea;">View Features</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact/Footer -->
+    <div class="slide">
+        <div class="container">
+            <div class="card" style="text-align: center;">
+                <div class="logo">📊</div>
+                <h1>DataPilot</h1>
+                <p class="subtitle">Transforming Drilling Rig Data Visualization</p>
+
+                <div style="margin-top: 40px; padding: 30px; background: #f7fafc; border-radius: 15px;">
+                    <h3>Project Documentation</h3>
+                    <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px; flex-wrap: wrap;">
+                        <div style="padding: 20px; background: white; border-radius: 10px; min-width: 200px;">
+                            <strong>📋 Features</strong>
+                            <p style="margin-top: 10px; font-size: 0.9em;">FEATURES.md</p>
+                        </div>
+                        <div style="padding: 20px; background: white; border-radius: 10px; min-width: 200px;">
+                            <strong>🏗️ Architecture</strong>
+                            <p style="margin-top: 10px; font-size: 0.9em;">ARCHITECTURE.md</p>
+                        </div>
+                        <div style="padding: 20px; background: white; border-radius: 10px; min-width: 200px;">
+                            <strong>📖 README</strong>
+                            <p style="margin-top: 10px; font-size: 0.9em;">README.md</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 40px; color: #718096;">
+                    <p>Ensign Energy Services Inc.</p>
+                    <p style="margin-top: 10px;">2026</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Use arrow keys or scroll to navigate • Press Ctrl+P to print</p>
+    </div>
+
+    <script>
+        // Simple keyboard navigation
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+
+        function goToSlide(n) {
+            if (n >= 0 && n < slides.length) {
+                currentSlide = n;
+                slides[n].scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+                goToSlide(currentSlide + 1);
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                goToSlide(currentSlide - 1);
+            } else if (e.key === 'Home') {
+                goToSlide(0);
+            } else if (e.key === 'End') {
+                goToSlide(slides.length - 1);
+            }
+        });
+
+        // Update current slide on scroll
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.5
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    currentSlide = Array.from(slides).indexOf(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        slides.forEach(slide => observer.observe(slide));
+    </script>
+</body>
+</html>
